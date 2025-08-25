@@ -1,0 +1,3045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>test_controller.go - Enhanced Coverage Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --covered-bg: #dcfce7;
+            --covered-border: #22c55e;
+            --uncovered-bg: #fecaca;
+            --uncovered-border: #ef4444;
+            --not-tracked-bg: #f3f4f6;
+            --not-tracked-border: #d1d5db;
+        }
+        
+        .gradient-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .line-covered { 
+            background: linear-gradient(90deg, var(--covered-bg) 0%, rgba(220, 252, 231, 0.2) 100%); 
+            border-left: 4px solid var(--covered-border);
+        }
+        
+        .line-uncovered { 
+            background: linear-gradient(90deg, var(--uncovered-bg) 0%, rgba(254, 202, 202, 0.2) 100%); 
+            border-left: 4px solid var(--uncovered-border);
+        }
+        
+        .line-not-tracked { 
+            background: var(--not-tracked-bg); 
+            border-left: 4px solid var(--not-tracked-border);
+            opacity: 0.8;
+        }
+        
+        .line-number { 
+            min-width: 70px; 
+            text-align: right; 
+            padding-right: 1rem; 
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            user-select: none;
+            font-weight: 500;
+        }
+        
+        .code-content {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre;
+            overflow-x: auto;
+            flex: 1;
+            padding: 0 1rem;
+        }
+        
+        .code-line {
+            display: flex;
+            min-height: 26px;
+            align-items: center;
+            transition: all 0.2s ease;
+            margin: 1px 0;
+        }
+        
+        .code-line:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            position: relative;
+        }
+        
+        .coverage-count {
+            background: #22c55e;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+            margin-right: 12px;
+            min-width: 35px;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .uncovered-count {
+            background: #ef4444;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+            margin-right: 12px;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            background-color: #e5e7eb;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 1.5s ease-out;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .legend-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .line-stats {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            border-radius: 8px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            min-width: 60px;
+        }
+        
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="bg-white shadow-sm border-b border-gray-200 py-4">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <a href="../coverage.html" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors group">
+                    <svg class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Back to Overview
+                </a>
+                <div class="text-gray-600 text-sm">
+                    Generated on 2025-08-25 20:12:13
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="card p-8 mb-8">
+            <div class="flex flex-col xl:flex-row xl:justify-between xl:items-start gap-6">
+                <div class="flex-1">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-8 h-8 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h1 class="text-3xl font-bold text-gray-800">test_controller.go</h1>
+                        
+                        <span class="ml-3 px-2 py-1 bg-red-100 text-red-800 rounded-full text-sm">No Tests</span>
+                        
+                    </div>
+                    <p class="text-gray-600 mb-2">hybrid-go-framework/internal/controllers/test_controller.go</p>
+                    <div class="flex flex-wrap items-center gap-4 mb-4">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">controllers</span>
+                        <span class="text-gray-600 text-sm">1 functions</span>
+                        <span class="text-gray-600 text-sm">Complexity: 36</span>
+                        
+                        <span class="text-gray-600 text-sm">Cyclomatic: 38</span>
+                        
+                        
+                    </div>
+                    
+                </div>
+                
+                <div class="text-center xl:text-right">
+                    <div class="text-5xl font-bold text-yellow-600 mb-2">
+                        83.9%
+                    </div>
+                    <p class="text-gray-600 mb-4">Executable Lines Coverage</p>
+                    <div class="stats-grid mb-4">
+                        <div class="text-center">
+                            <div class="text-xl font-semibold text-green-600">73</div>
+                            <div class="text-xs text-gray-500">Covered</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-semibold text-red-600">14</div>
+                            <div class="text-xs text-gray-500">Uncovered</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-semibold text-purple-600">87</div>
+                            <div class="text-xs text-gray-500">Executable</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar w-64 mx-auto xl:mx-0">
+                        <div class="progress-fill bg-yellow-500" 
+                             style="width: 83.9080459770115%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="gradient-header text-white p-6">
+                <h2 class="text-xl font-bold">Line-by-Line Coverage Analysis</h2>
+                <p class="opacity-75">Detailed coverage analysis showing tracked vs non-tracked lines</p>
+            </div>
+            
+            <div class="bg-gray-50 border-b border-gray-200 p-6">
+                <h3 class="text-sm font-semibold text-gray-800 mb-4">Coverage Legend:</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="legend-item" style="background: var(--covered-bg); border-color: var(--covered-border);">
+                        <div class="legend-indicator" style="background: var(--covered-border);"></div>
+                        <span class="font-medium text-green-800">Covered</span>
+                    </div>
+                    <div class="legend-item" style="background: var(--uncovered-bg); border-color: var(--uncovered-border);">
+                        <div class="legend-indicator" style="background: var(--uncovered-border);"></div>
+                        <span class="font-medium text-red-800">Not Covered</span>
+                    </div>
+                    <div class="legend-item" style="background: var(--not-tracked-bg); border-color: var(--not-tracked-border);">
+                        <div class="legend-indicator" style="background: var(--not-tracked-border);"></div>
+                        <span class="font-medium text-gray-600">Not Tracked</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <div class="bg-white">
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">1</span>
+                        <span class="code-content">package controllers</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">2</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">3</span>
+                        <span class="code-content">import (</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">4</span>
+                        <span class="code-content">	&#34;errors&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">5</span>
+                        <span class="code-content">	&#34;net/http&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">6</span>
+                        <span class="code-content">	&#34;strconv&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">7</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">8</span>
+                        <span class="code-content">	&#34;github.com/gin-gonic/gin&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">9</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">10</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/internal/core&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">11</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/internal/models&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">12</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/internal/services&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">13</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/internal/validators&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">14</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/pkg/utils&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">15</span>
+                        <span class="code-content">)</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">16</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">17</span>
+                        <span class="code-content">type TestController struct {</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">18</span>
+                        <span class="code-content">	testService services.TestService</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">19</span>
+                        <span class="code-content">	validator   *validators.TestValidator</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">20</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">21</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">22</span>
+                        <span class="code-content">func NewTestController(testService services.TestService) *TestController {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">21×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">23</span>
+                        <span class="code-content">	return &amp;TestController{</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">21×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">24</span>
+                        <span class="code-content">		testService: testService,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">21×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">25</span>
+                        <span class="code-content">		validator:   validators.NewTestValidator(),</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">21×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">26</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">21×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">27</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">21×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">28</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">29</span>
+                        <span class="code-content">// CreateTest godoc</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">30</span>
+                        <span class="code-content">// @Summary Create a new test</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">31</span>
+                        <span class="code-content">// @Description Create a new test with the provided information</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">32</span>
+                        <span class="code-content">// @Tags tests</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">33</span>
+                        <span class="code-content">// @Accept json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">34</span>
+                        <span class="code-content">// @Produce json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">35</span>
+                        <span class="code-content">// @Param test body models.CreateTestRequest true &#34;Test creation request&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">36</span>
+                        <span class="code-content">// @Success 201 {object} utils.SuccessResponse{data=models.TestResponse}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">37</span>
+                        <span class="code-content">// @Failure 400 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">38</span>
+                        <span class="code-content">// @Failure 409 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">39</span>
+                        <span class="code-content">// @Failure 500 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">40</span>
+                        <span class="code-content">// @Router /tests [post]</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">41</span>
+                        <span class="code-content">func (c *TestController) CreateTest(ctx *gin.Context) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">42</span>
+                        <span class="code-content">	var req models.CreateTestRequest</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">43</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">44</span>
+                        <span class="code-content">	if err := ctx.ShouldBindJSON(&amp;req); err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">45</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Invalid request body&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">46</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">47</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">48</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">49</span>
+                        <span class="code-content">	if err := c.validator.ValidateCreateRequest(&amp;req); err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">50</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Validation failed&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">51</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">52</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">53</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">54</span>
+                        <span class="code-content">	test, err := c.testService.CreateTest(ctx.Request.Context(), &amp;req)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">55</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">56</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrDuplicateEntry) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">57</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusConflict, &#34;Test already exists&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">58</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">59</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">60</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrValidationFailed) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">61</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusBadRequest, &#34;Validation failed&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">62</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">63</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">64</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusInternalServerError, &#34;Failed to create test&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">65</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">66</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">67</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">68</span>
+                        <span class="code-content">	utils.Success(ctx, http.StatusCreated, &#34;Test created successfully&#34;, test)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">69</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">70</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">71</span>
+                        <span class="code-content">// GetTests godoc</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">72</span>
+                        <span class="code-content">// @Summary Get list of tests</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">73</span>
+                        <span class="code-content">// @Description Get paginated list of tests with optional filtering</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">74</span>
+                        <span class="code-content">// @Tags tests</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">75</span>
+                        <span class="code-content">// @Accept json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">76</span>
+                        <span class="code-content">// @Produce json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">77</span>
+                        <span class="code-content">// @Param active query bool false &#34;Filter by active status&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">78</span>
+                        <span class="code-content">// @Param search query string false &#34;Search in title and description&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">79</span>
+                        <span class="code-content">// @Param score query int false &#34;Filter by score&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">80</span>
+                        <span class="code-content">// @Param page query int false &#34;Page number&#34; default(1)</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">81</span>
+                        <span class="code-content">// @Param limit query int false &#34;Number of items per page&#34; default(10)</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">82</span>
+                        <span class="code-content">// @Success 200 {object} utils.SuccessResponse{data=models.PaginatedTestsResponse}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">83</span>
+                        <span class="code-content">// @Failure 400 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">84</span>
+                        <span class="code-content">// @Failure 500 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">85</span>
+                        <span class="code-content">// @Router /tests [get]</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">86</span>
+                        <span class="code-content">func (c *TestController) GetTests(ctx *gin.Context) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">87</span>
+                        <span class="code-content">	var filters models.TestFilters</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">88</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">89</span>
+                        <span class="code-content">	if err := ctx.ShouldBindQuery(&amp;filters); err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">90</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Invalid query parameters&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">91</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">92</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">93</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">94</span>
+                        <span class="code-content">	if filters.Page &lt;= 0 {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">95</span>
+                        <span class="code-content">		filters.Page = 1</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">96</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">97</span>
+                        <span class="code-content">	if filters.Limit &lt;= 0 {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">98</span>
+                        <span class="code-content">		filters.Limit = 10</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">99</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">100</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">101</span>
+                        <span class="code-content">	tests, err := c.testService.GetTests(ctx.Request.Context(), filters)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">102</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">103</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrInvalidInput) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">104</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusBadRequest, &#34;Invalid input&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">105</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">106</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">107</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusInternalServerError, &#34;Failed to get tests&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">108</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">109</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">110</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">111</span>
+                        <span class="code-content">	utils.Success(ctx, http.StatusOK, &#34;Tests retrieved successfully&#34;, tests)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">112</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">113</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">114</span>
+                        <span class="code-content">// GetTestByID godoc</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">115</span>
+                        <span class="code-content">// @Summary Get test by ID</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">116</span>
+                        <span class="code-content">// @Description Get a single test by its ID</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">117</span>
+                        <span class="code-content">// @Tags tests</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">118</span>
+                        <span class="code-content">// @Accept json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">119</span>
+                        <span class="code-content">// @Produce json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">120</span>
+                        <span class="code-content">// @Param id path int true &#34;Test ID&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">121</span>
+                        <span class="code-content">// @Success 200 {object} utils.SuccessResponse{data=models.TestResponse}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">122</span>
+                        <span class="code-content">// @Failure 400 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">123</span>
+                        <span class="code-content">// @Failure 404 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">124</span>
+                        <span class="code-content">// @Failure 500 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">125</span>
+                        <span class="code-content">// @Router /tests/{id} [get]</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">126</span>
+                        <span class="code-content">func (c *TestController) GetTestByID(ctx *gin.Context) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">127</span>
+                        <span class="code-content">	idParam := ctx.Param(&#34;id&#34;)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">128</span>
+                        <span class="code-content">	id, err := strconv.ParseUint(idParam, 10, 32)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">129</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">130</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Invalid test ID&#34;, &#34;ID must be a positive integer&#34;)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">131</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">132</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">133</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">134</span>
+                        <span class="code-content">	test, err := c.testService.GetTestByID(ctx.Request.Context(), uint(id))</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">135</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">136</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrRecordNotFound) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">137</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusNotFound, &#34;Test not found&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">138</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">139</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">140</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusInternalServerError, &#34;Failed to get test&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">141</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">142</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">143</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">144</span>
+                        <span class="code-content">	utils.Success(ctx, http.StatusOK, &#34;Test retrieved successfully&#34;, test)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">145</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">146</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">147</span>
+                        <span class="code-content">// UpdateTest godoc</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">148</span>
+                        <span class="code-content">// @Summary Update test</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">149</span>
+                        <span class="code-content">// @Description Update test information by ID</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">150</span>
+                        <span class="code-content">// @Tags tests</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">151</span>
+                        <span class="code-content">// @Accept json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">152</span>
+                        <span class="code-content">// @Produce json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">153</span>
+                        <span class="code-content">// @Param id path int true &#34;Test ID&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">154</span>
+                        <span class="code-content">// @Param test body models.UpdateTestRequest true &#34;Test update request&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">155</span>
+                        <span class="code-content">// @Success 200 {object} utils.SuccessResponse{data=models.TestResponse}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">156</span>
+                        <span class="code-content">// @Failure 400 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">157</span>
+                        <span class="code-content">// @Failure 404 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">158</span>
+                        <span class="code-content">// @Failure 409 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">159</span>
+                        <span class="code-content">// @Failure 500 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">160</span>
+                        <span class="code-content">// @Router /tests/{id} [put]</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">161</span>
+                        <span class="code-content">func (c *TestController) UpdateTest(ctx *gin.Context) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">6×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">162</span>
+                        <span class="code-content">	idParam := ctx.Param(&#34;id&#34;)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">6×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">163</span>
+                        <span class="code-content">	id, err := strconv.ParseUint(idParam, 10, 32)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">6×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">164</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">6×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">165</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Invalid test ID&#34;, &#34;ID must be a positive integer&#34;)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">166</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">167</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">168</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">169</span>
+                        <span class="code-content">	var req models.UpdateTestRequest</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">170</span>
+                        <span class="code-content">	if err := ctx.ShouldBindJSON(&amp;req); err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">171</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Invalid request body&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">172</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">173</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">174</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">175</span>
+                        <span class="code-content">	if err := c.validator.ValidateUpdateRequest(&amp;req); err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">5×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">176</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Validation failed&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">177</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">178</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">179</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">180</span>
+                        <span class="code-content">	test, err := c.testService.UpdateTest(ctx.Request.Context(), uint(id), &amp;req)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">181</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">182</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrRecordNotFound) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">183</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusNotFound, &#34;Test not found&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">184</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">185</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">186</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrDuplicateEntry) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">187</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusConflict, &#34;Title already exists&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">188</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">189</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">190</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrValidationFailed) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">191</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusBadRequest, &#34;Validation failed&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">192</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">193</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">194</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusInternalServerError, &#34;Failed to update test&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">195</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">196</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">197</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">198</span>
+                        <span class="code-content">	utils.Success(ctx, http.StatusOK, &#34;Test updated successfully&#34;, test)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">199</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">200</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">201</span>
+                        <span class="code-content">// DeleteTest godoc</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">202</span>
+                        <span class="code-content">// @Summary Delete test</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">203</span>
+                        <span class="code-content">// @Description Delete a test by ID (soft delete)</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">204</span>
+                        <span class="code-content">// @Tags tests</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">205</span>
+                        <span class="code-content">// @Accept json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">206</span>
+                        <span class="code-content">// @Produce json</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">207</span>
+                        <span class="code-content">// @Param id path int true &#34;Test ID&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">208</span>
+                        <span class="code-content">// @Success 200 {object} utils.SuccessResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">209</span>
+                        <span class="code-content">// @Failure 400 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">210</span>
+                        <span class="code-content">// @Failure 404 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">211</span>
+                        <span class="code-content">// @Failure 500 {object} utils.ErrorResponse</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">212</span>
+                        <span class="code-content">// @Router /tests/{id} [delete]</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">213</span>
+                        <span class="code-content">func (c *TestController) DeleteTest(ctx *gin.Context) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">214</span>
+                        <span class="code-content">	idParam := ctx.Param(&#34;id&#34;)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">215</span>
+                        <span class="code-content">	id, err := strconv.ParseUint(idParam, 10, 32)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">216</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">217</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusBadRequest, &#34;Invalid test ID&#34;, &#34;ID must be a positive integer&#34;)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">218</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">219</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">220</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">221</span>
+                        <span class="code-content">	err = c.testService.DeleteTest(ctx.Request.Context(), uint(id))</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">222</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">223</span>
+                        <span class="code-content">		if errors.Is(err, core.ErrRecordNotFound) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">224</span>
+                        <span class="code-content">			utils.Error(ctx, http.StatusNotFound, &#34;Test not found&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">225</span>
+                        <span class="code-content">			return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">226</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">227</span>
+                        <span class="code-content">		utils.Error(ctx, http.StatusInternalServerError, &#34;Failed to delete test&#34;, err.Error())</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-uncovered">
+                        <span class="line-number">228</span>
+                        <span class="code-content">		return</span>
+                        <div class="flex items-center">
+                            
+                                <span class="uncovered-count">0×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">229</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">230</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">231</span>
+                        <span class="code-content">	utils.Success(ctx, http.StatusOK, &#34;Test deleted successfully&#34;, nil)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">232</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">233</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                                <span class="text-indigo-600 text-xs ml-2 font-medium">NewTestController</span>
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const progressBar = document.querySelector('.progress-fill');
+                if (progressBar) {
+                    progressBar.style.transition = 'width 1.5s ease-out';
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

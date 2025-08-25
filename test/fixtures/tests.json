@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Test 1",
+    "description": "Description for test 1",
+    "score": 85,
+    "active": true
+  },
+  {
+    "title": "Test 2",
+    "description": "Description for test 2",
+    "score": 90,
+    "active": true
+  },
+  {
+    "title": "Test 3",
+    "description": "Description for test 3",
+    "score": 95,
+    "active": false
+  }
+]

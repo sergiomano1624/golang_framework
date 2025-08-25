@@ -1,0 +1,300 @@
+basePath: /api/v1
+definitions:
+  hybrid-go-framework_internal_models.CreateTestRequest:
+    properties:
+      active:
+        type: boolean
+      description:
+        maxLength: 1000
+        type: string
+      score:
+        maximum: 100
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 2
+        type: string
+    required:
+    - score
+    - title
+    type: object
+  hybrid-go-framework_internal_models.PaginatedTestsResponse:
+    properties:
+      limit:
+        type: integer
+      page:
+        type: integer
+      tests:
+        items:
+          $ref: '#/definitions/hybrid-go-framework_internal_models.TestResponse'
+        type: array
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  hybrid-go-framework_internal_models.TestResponse:
+    properties:
+      active:
+        type: boolean
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      score:
+        type: integer
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  hybrid-go-framework_internal_models.UpdateTestRequest:
+    properties:
+      active:
+        type: boolean
+      description:
+        maxLength: 1000
+        type: string
+      score:
+        maximum: 100
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 255
+        minLength: 2
+        type: string
+    type: object
+  hybrid-go-framework_pkg_utils.ErrorResponse:
+    properties:
+      error:
+        type: string
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  hybrid-go-framework_pkg_utils.SuccessResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: A hybrid Go framework with REST and GraphQL APIs for managing tests
+  title: Hybrid Go Framework API
+  version: "1.0"
+paths:
+  /tests:
+    get:
+      consumes:
+      - application/json
+      description: Get paginated list of tests with optional filtering
+      parameters:
+      - description: Filter by active status
+        in: query
+        name: active
+        type: boolean
+      - description: Search in title and description
+        in: query
+        name: search
+        type: string
+      - description: Filter by score
+        in: query
+        name: score
+        type: integer
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Number of items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/hybrid-go-framework_pkg_utils.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/hybrid-go-framework_internal_models.PaginatedTestsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+      summary: Get list of tests
+      tags:
+      - tests
+    post:
+      consumes:
+      - application/json
+      description: Create a new test with the provided information
+      parameters:
+      - description: Test creation request
+        in: body
+        name: test
+        required: true
+        schema:
+          $ref: '#/definitions/hybrid-go-framework_internal_models.CreateTestRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/hybrid-go-framework_pkg_utils.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/hybrid-go-framework_internal_models.TestResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+      summary: Create a new test
+      tags:
+      - tests
+  /tests/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a test by ID (soft delete)
+      parameters:
+      - description: Test ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+      summary: Delete test
+      tags:
+      - tests
+    get:
+      consumes:
+      - application/json
+      description: Get a single test by its ID
+      parameters:
+      - description: Test ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/hybrid-go-framework_pkg_utils.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/hybrid-go-framework_internal_models.TestResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+      summary: Get test by ID
+      tags:
+      - tests
+    put:
+      consumes:
+      - application/json
+      description: Update test information by ID
+      parameters:
+      - description: Test ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Test update request
+        in: body
+        name: test
+        required: true
+        schema:
+          $ref: '#/definitions/hybrid-go-framework_internal_models.UpdateTestRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/hybrid-go-framework_pkg_utils.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/hybrid-go-framework_internal_models.TestResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/hybrid-go-framework_pkg_utils.ErrorResponse'
+      summary: Update test
+      tags:
+      - tests
+swagger: "2.0"

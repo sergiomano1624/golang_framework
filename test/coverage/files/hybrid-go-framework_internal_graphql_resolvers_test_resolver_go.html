@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>test_resolver.go - Enhanced Coverage Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --covered-bg: #dcfce7;
+            --covered-border: #22c55e;
+            --uncovered-bg: #fecaca;
+            --uncovered-border: #ef4444;
+            --not-tracked-bg: #f3f4f6;
+            --not-tracked-border: #d1d5db;
+        }
+        
+        .gradient-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .line-covered { 
+            background: linear-gradient(90deg, var(--covered-bg) 0%, rgba(220, 252, 231, 0.2) 100%); 
+            border-left: 4px solid var(--covered-border);
+        }
+        
+        .line-uncovered { 
+            background: linear-gradient(90deg, var(--uncovered-bg) 0%, rgba(254, 202, 202, 0.2) 100%); 
+            border-left: 4px solid var(--uncovered-border);
+        }
+        
+        .line-not-tracked { 
+            background: var(--not-tracked-bg); 
+            border-left: 4px solid var(--not-tracked-border);
+            opacity: 0.8;
+        }
+        
+        .line-number { 
+            min-width: 70px; 
+            text-align: right; 
+            padding-right: 1rem; 
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            user-select: none;
+            font-weight: 500;
+        }
+        
+        .code-content {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre;
+            overflow-x: auto;
+            flex: 1;
+            padding: 0 1rem;
+        }
+        
+        .code-line {
+            display: flex;
+            min-height: 26px;
+            align-items: center;
+            transition: all 0.2s ease;
+            margin: 1px 0;
+        }
+        
+        .code-line:hover {
+            transform: translateX(4px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+            position: relative;
+        }
+        
+        .coverage-count {
+            background: #22c55e;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+            margin-right: 12px;
+            min-width: 35px;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .uncovered-count {
+            background: #ef4444;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 8px;
+            margin-right: 12px;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            background-color: #e5e7eb;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 1.5s ease-out;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .legend-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .line-stats {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            border-radius: 8px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            min-width: 60px;
+        }
+        
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="bg-white shadow-sm border-b border-gray-200 py-4">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <a href="../coverage.html" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors group">
+                    <svg class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    Back to Overview
+                </a>
+                <div class="text-gray-600 text-sm">
+                    Generated on 2025-08-25 20:12:13
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-6 py-8">
+        <div class="card p-8 mb-8">
+            <div class="flex flex-col xl:flex-row xl:justify-between xl:items-start gap-6">
+                <div class="flex-1">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-8 h-8 mr-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h1 class="text-3xl font-bold text-gray-800">test_resolver.go</h1>
+                        
+                        <span class="ml-3 px-2 py-1 bg-red-100 text-red-800 rounded-full text-sm">No Tests</span>
+                        
+                    </div>
+                    <p class="text-gray-600 mb-2">hybrid-go-framework/internal/graphql/resolvers/test_resolver.go</p>
+                    <div class="flex flex-wrap items-center gap-4 mb-4">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">resolvers</span>
+                        <span class="text-gray-600 text-sm">0 functions</span>
+                        <span class="text-gray-600 text-sm">Complexity: 13</span>
+                        
+                        <span class="text-gray-600 text-sm">Cyclomatic: 14</span>
+                        
+                        
+                    </div>
+                    
+                </div>
+                
+                <div class="text-center xl:text-right">
+                    <div class="text-5xl font-bold text-green-600 mb-2">
+                        100.0%
+                    </div>
+                    <p class="text-gray-600 mb-4">Executable Lines Coverage</p>
+                    <div class="stats-grid mb-4">
+                        <div class="text-center">
+                            <div class="text-xl font-semibold text-green-600">36</div>
+                            <div class="text-xs text-gray-500">Covered</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-semibold text-red-600">0</div>
+                            <div class="text-xs text-gray-500">Uncovered</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-semibold text-purple-600">36</div>
+                            <div class="text-xs text-gray-500">Executable</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar w-64 mx-auto xl:mx-0">
+                        <div class="progress-fill bg-green-500" 
+                             style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="gradient-header text-white p-6">
+                <h2 class="text-xl font-bold">Line-by-Line Coverage Analysis</h2>
+                <p class="opacity-75">Detailed coverage analysis showing tracked vs non-tracked lines</p>
+            </div>
+            
+            <div class="bg-gray-50 border-b border-gray-200 p-6">
+                <h3 class="text-sm font-semibold text-gray-800 mb-4">Coverage Legend:</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="legend-item" style="background: var(--covered-bg); border-color: var(--covered-border);">
+                        <div class="legend-indicator" style="background: var(--covered-border);"></div>
+                        <span class="font-medium text-green-800">Covered</span>
+                    </div>
+                    <div class="legend-item" style="background: var(--uncovered-bg); border-color: var(--uncovered-border);">
+                        <div class="legend-indicator" style="background: var(--uncovered-border);"></div>
+                        <span class="font-medium text-red-800">Not Covered</span>
+                    </div>
+                    <div class="legend-item" style="background: var(--not-tracked-bg); border-color: var(--not-tracked-border);">
+                        <div class="legend-indicator" style="background: var(--not-tracked-border);"></div>
+                        <span class="font-medium text-gray-600">Not Tracked</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <div class="bg-white">
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">1</span>
+                        <span class="code-content">package resolvers</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">2</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">3</span>
+                        <span class="code-content">import (</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">4</span>
+                        <span class="code-content">	&#34;context&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">5</span>
+                        <span class="code-content">	&#34;strconv&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">6</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">7</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/internal/models&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">8</span>
+                        <span class="code-content">	&#34;hybrid-go-framework/internal/services&#34;</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">9</span>
+                        <span class="code-content">)</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">10</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">11</span>
+                        <span class="code-content">type Resolver struct {</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">12</span>
+                        <span class="code-content">	TestService services.TestService</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">13</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">14</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">15</span>
+                        <span class="code-content">func (r *Resolver) Test(ctx context.Context, id string) (*models.Test, error) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">16</span>
+                        <span class="code-content">	testID, err := strconv.ParseUint(id, 10, 32)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">17</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">18</span>
+                        <span class="code-content">		return nil, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">19</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">20</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">21</span>
+                        <span class="code-content">	testResponse, err := r.TestService.GetTestByID(ctx, uint(testID))</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">22</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">23</span>
+                        <span class="code-content">		return nil, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">24</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">25</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">26</span>
+                        <span class="code-content">	return &amp;models.Test{</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">27</span>
+                        <span class="code-content">		ID:          testResponse.ID,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">28</span>
+                        <span class="code-content">		Title:       testResponse.Title,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">29</span>
+                        <span class="code-content">		Description: testResponse.Description,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">30</span>
+                        <span class="code-content">		Score:       testResponse.Score,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">31</span>
+                        <span class="code-content">		Active:      testResponse.Active,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">32</span>
+                        <span class="code-content">		CreatedAt:   testResponse.CreatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">33</span>
+                        <span class="code-content">		UpdatedAt:   testResponse.UpdatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">34</span>
+                        <span class="code-content">	}, nil</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">35</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">36</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">37</span>
+                        <span class="code-content">func (r *Resolver) Tests(ctx context.Context, filters *models.TestFilters) (*models.PaginatedTestsResponse, error) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">38</span>
+                        <span class="code-content">	if filters == nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">39</span>
+                        <span class="code-content">		filters = &amp;models.TestFilters{</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">40</span>
+                        <span class="code-content">			Page:  1,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">41</span>
+                        <span class="code-content">			Limit: 10,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">42</span>
+                        <span class="code-content">		}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">43</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">44</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">45</span>
+                        <span class="code-content">	if filters.Page &lt;= 0 {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">46</span>
+                        <span class="code-content">		filters.Page = 1</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">47</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">48</span>
+                        <span class="code-content">	if filters.Limit &lt;= 0 {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">49</span>
+                        <span class="code-content">		filters.Limit = 10</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">50</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">51</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">52</span>
+                        <span class="code-content">	return r.TestService.GetTests(ctx, *filters)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">4×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">53</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">54</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">55</span>
+                        <span class="code-content">func (r *Resolver) TestByTitle(ctx context.Context, title string) (*models.Test, error) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">56</span>
+                        <span class="code-content">	testResponse, err := r.TestService.GetTestByTitle(ctx, title)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">57</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">58</span>
+                        <span class="code-content">		return nil, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">59</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">60</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">61</span>
+                        <span class="code-content">	return &amp;models.Test{</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">62</span>
+                        <span class="code-content">		ID:          testResponse.ID,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">63</span>
+                        <span class="code-content">		Title:       testResponse.Title,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">64</span>
+                        <span class="code-content">		Description: testResponse.Description,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">65</span>
+                        <span class="code-content">		Score:       testResponse.Score,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">66</span>
+                        <span class="code-content">		Active:      testResponse.Active,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">67</span>
+                        <span class="code-content">		CreatedAt:   testResponse.CreatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">68</span>
+                        <span class="code-content">		UpdatedAt:   testResponse.UpdatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">69</span>
+                        <span class="code-content">	}, nil</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">70</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">71</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">72</span>
+                        <span class="code-content">func (r *Resolver) CreateTest(ctx context.Context, input models.CreateTestRequest) (*models.Test, error) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">73</span>
+                        <span class="code-content">	testResponse, err := r.TestService.CreateTest(ctx, &amp;input)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">74</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">75</span>
+                        <span class="code-content">		return nil, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">76</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">77</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">78</span>
+                        <span class="code-content">	return &amp;models.Test{</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">79</span>
+                        <span class="code-content">		ID:          testResponse.ID,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">80</span>
+                        <span class="code-content">		Title:       testResponse.Title,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">81</span>
+                        <span class="code-content">		Description: testResponse.Description,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">82</span>
+                        <span class="code-content">		Score:       testResponse.Score,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">83</span>
+                        <span class="code-content">		Active:      testResponse.Active,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">84</span>
+                        <span class="code-content">		CreatedAt:   testResponse.CreatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">85</span>
+                        <span class="code-content">		UpdatedAt:   testResponse.UpdatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">86</span>
+                        <span class="code-content">	}, nil</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">87</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">88</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">89</span>
+                        <span class="code-content">func (r *Resolver) UpdateTest(ctx context.Context, id string, input models.UpdateTestRequest) (*models.Test, error) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">90</span>
+                        <span class="code-content">	testID, err := strconv.ParseUint(id, 10, 32)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">91</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">92</span>
+                        <span class="code-content">		return nil, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">93</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">94</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">95</span>
+                        <span class="code-content">	testResponse, err := r.TestService.UpdateTest(ctx, uint(testID), &amp;input)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">96</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">97</span>
+                        <span class="code-content">		return nil, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">98</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">99</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">100</span>
+                        <span class="code-content">	return &amp;models.Test{</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">101</span>
+                        <span class="code-content">		ID:          testResponse.ID,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">102</span>
+                        <span class="code-content">		Title:       testResponse.Title,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">103</span>
+                        <span class="code-content">		Description: testResponse.Description,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">104</span>
+                        <span class="code-content">		Score:       testResponse.Score,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">105</span>
+                        <span class="code-content">		Active:      testResponse.Active,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">106</span>
+                        <span class="code-content">		CreatedAt:   testResponse.CreatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">107</span>
+                        <span class="code-content">		UpdatedAt:   testResponse.UpdatedAt,</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">108</span>
+                        <span class="code-content">	}, nil</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">109</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">110</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">111</span>
+                        <span class="code-content">func (r *Resolver) DeleteTest(ctx context.Context, id string) (bool, error) {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">112</span>
+                        <span class="code-content">	testID, err := strconv.ParseUint(id, 10, 32)</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">113</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">3×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">114</span>
+                        <span class="code-content">		return false, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">115</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">116</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">117</span>
+                        <span class="code-content">	err = r.TestService.DeleteTest(ctx, uint(testID))</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">118</span>
+                        <span class="code-content">	if err != nil {</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">2×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">119</span>
+                        <span class="code-content">		return false, err</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">120</span>
+                        <span class="code-content">	}</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">121</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-covered">
+                        <span class="line-number">122</span>
+                        <span class="code-content">	return true, nil</span>
+                        <div class="flex items-center">
+                            
+                                <span class="coverage-count">1×</span>
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">123</span>
+                        <span class="code-content">}</span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                    <div class="code-line line-not-tracked">
+                        <span class="line-number">124</span>
+                        <span class="code-content"></span>
+                        <div class="flex items-center">
+                            
+                            
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const progressBar = document.querySelector('.progress-fill');
+                if (progressBar) {
+                    progressBar.style.transition = 'width 1.5s ease-out';
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

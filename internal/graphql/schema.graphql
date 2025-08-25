@@ -1,0 +1,43 @@
+# GraphQL schema for the tests table
+
+type Test {
+  id: ID!
+  title: String!
+  description: String
+  score: Int!
+  active: Boolean!
+  createdAt: String!
+  updatedAt: String!
+}
+
+input TestInput {
+  title: String!
+  description: String
+  score: Int!
+  active: Boolean!
+}
+
+type PaginatedTests {
+  tests: [Test!]!
+  total: Int!
+  page: Int!
+  limit: Int!
+  totalPages: Int!
+}
+
+input TestFilters {
+  page: Int!
+  limit: Int!
+  active: Boolean
+}
+
+type Query {
+  test(id: ID!): Test!
+  tests(filters: TestFilters!): PaginatedTests!
+}
+
+type Mutation {
+  createTest(input: TestInput!): Test!
+  updateTest(id: ID!, input: TestInput!): Test!
+  deleteTest(id: ID!): Boolean!
+}
